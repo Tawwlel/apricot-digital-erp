@@ -15,8 +15,13 @@ export const colors = {
   bad: '#C0392B',
 };
 
+/** Simple centred screen (sign-in, onboarding); stays narrow on desktop. */
 export function Screen({ children }: { children: ReactNode }) {
-  return <SafeAreaView style={styles.screen}>{children}</SafeAreaView>;
+  return (
+    <SafeAreaView style={styles.screen}>
+      <View style={styles.screenInner}>{children}</View>
+    </SafeAreaView>
+  );
 }
 
 export function Title({ children }: { children: ReactNode }) {
@@ -79,7 +84,8 @@ export function ErrorText({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg, padding: 20, gap: 16 },
+  screen: { flex: 1, backgroundColor: colors.bg },
+  screenInner: { flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center', padding: 20, gap: 16 },
   title: { fontSize: 26, fontWeight: '700', color: colors.ink },
   muted: { fontSize: 15, color: colors.muted },
   label: { fontSize: 15, fontWeight: '600', color: colors.ink },

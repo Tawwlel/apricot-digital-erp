@@ -1,7 +1,11 @@
 # Apricot
 
 B2B supply chain and ERP app for Pakistani manufacturers, suppliers and B2B buyers.
-React Native (Expo) app on top of Supabase (Postgres, Auth, Storage).
+One React Native (Expo) codebase on top of Supabase (Postgres, Auth, Storage), shipped as:
+
+- **Android and iPhone** apps (Expo native builds)
+- **Windows and macOS** installed apps (the same screens built with React Native Web and
+  wrapped in a Tauri desktop shell; wide layouts and keyboard shortcuts on desktop)
 
 This is **Phase 0: foundations**. It contains the database (schema, security rules,
 ledger, posting logic), the automated tests that prove the security rules hold,

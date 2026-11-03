@@ -76,6 +76,77 @@ export type PaymentInput = {
   client_ref?: string;
 };
 
+export type PartnerRow = {
+  partner_id: string;
+  name: string;
+  partner_type: 'customer' | 'supplier' | 'both';
+  phone_whatsapp: string | null;
+  area_location: string | null;
+  balance: number;
+  is_credit_hold: boolean;
+  credit_limit: number;
+  last_traded: string | null;
+};
+
+export type ProductRow = {
+  product_id: string;
+  name: string;
+  product_type: 'raw_material' | 'finished_good';
+  unit_of_measure: string;
+  brand_company_name: string | null;
+  on_hand: number;
+  below_reorder: boolean;
+  default_sale_price: number | null;
+  default_purchase_price: number | null;
+  last_order_date: string | null;
+  last_order_rate: number | null;
+  last_order_qty: number | null;
+  last_supplier_name: string | null;
+};
+
+export type LedgerRow = {
+  entry_date: string | null;
+  entry_id: string | null;
+  source_type: 'opening' | 'document' | 'payment' | 'reversal' | string;
+  source_id: string | null;
+  reference: string;
+  description: string;
+  debit: number;
+  credit: number;
+  balance: number;
+};
+
+export type DocumentRow = {
+  document_id: string;
+  doc_type: DocumentInput['doc_type'];
+  doc_number: string | null;
+  status: 'draft' | 'posted' | 'cancelled';
+  partner_id: string | null;
+  partner_name: string | null;
+  issue_date: string;
+  grand_total: number;
+  shared_whatsapp_at: string | null;
+};
+
+export type PostedDocument = { id: string; doc_number: string | null; grand_total: number; status: string; partner_id: string };
+
+export type QuickDealInput = Omit<DocumentInput, 'partner_id' | 'lines'> & {
+  partner_id?: string;
+  partner_name?: string;
+  partner_phone?: string;
+  lines: (DocumentLineInput & { product_name?: string })[];
+};
+
+export type PocketAccount = { id: string; name: string; subtype: 'cash_galla' | 'bank' | 'mobile_wallet' | 'pdc_in_hand' };
+
+// Supabase returns NUMERIC as strings; convert the fields we do maths on.
+const num = (v: unknown) => (v == null ? null : Number(v));
+function numbers<T extends Record<string, unknown>>(row: T, keys: (keyof T)[]): T {
+  const out = { ...row };
+  for (const k of keys) (out as Record<keyof T, unknown>)[k] = num(row[k]);
+  return out;
+}
+
 async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
   if (error) throw toAppError(error);
@@ -115,6 +186,68 @@ export const api = {
 
   reversePayment: (paymentId: string, reason: string) =>
     rpc('reverse_payment', { p_payment: paymentId, p_reason: reason }),
+
+  /** Quick Deal: names in, posted invoice out. Creates new clients/items on the fly. */
+  submitQuickDeal: (input: QuickDealInput) =>
+    rpc<PostedDocument>('submit_quick_deal', {
+      p_payload: { ...input, client_ref: input.client_ref ?? randomUUID() },
+    }),
+
+  searchPartners: async (businessId: string, query = '', limit = 30) =>
+    (await rpc<PartnerRow[]>('search_partners', { p_business: businessId, p_query: query, p_limit: limit })).map((r) =>
+      numbers(r, ['balance', 'credit_limit']),
+    ),
+
+  searchProducts: async (businessId: string, query = '', limit = 50) =>
+    (await rpc<ProductRow[]>('search_products', { p_business: businessId, p_query: query, p_limit: limit })).map((r) =>
+      numbers(r, ['on_hand', 'default_sale_price', 'default_purchase_price', 'last_order_rate', 'last_order_qty']),
+    ),
+
+  priceHint: async (partnerId: string, productId: string, docType: DocumentInput['doc_type'] = 'sale_invoice') => {
+    const rows = await rpc<{ unit_price: number | null; source: string; last_date: string | null; last_quantity: number | null }[]>(
+      'price_hint',
+      { p_partner: partnerId, p_product: productId, p_doc_type: docType },
+    );
+    const r = rows[0];
+    return r ? numbers(r, ['unit_price', 'last_quantity']) : null;
+  },
+
+  partyLedger: async (partnerId: string, from?: string, to?: string) =>
+    (await rpc<LedgerRow[]>('party_ledger', { p_partner: partnerId, p_from: from ?? null, p_to: to ?? null })).map((r) =>
+      numbers(r, ['debit', 'credit', 'balance']),
+    ),
+
+  recentDocuments: async (businessId: string, docTypes?: DocumentInput['doc_type'][], limit = 50) =>
+    (await rpc<DocumentRow[]>('recent_documents', { p_business: businessId, p_doc_types: docTypes ?? null, p_limit: limit })).map(
+      (r) => numbers(r, ['grand_total']),
+    ),
+
+  pocketAccounts: async (businessId: string) => {
+    const { data, error } = await supabase
+      .from('ledger_accounts')
+      .select('id, name, subtype')
+      .eq('business_id', businessId)
+      .in('subtype', ['cash_galla', 'bank', 'mobile_wallet'])
+      .is('archived_at', null)
+      .order('code');
+    if (error) throw toAppError(error);
+    return data as PocketAccount[];
+  },
+
+  createPartner: async (row: {
+    business_id: string;
+    partner_type: PartnerRow['partner_type'];
+    name: string;
+    phone_whatsapp?: string;
+    area_location?: string;
+    city?: string;
+    credit_limit?: number;
+    payment_terms_days?: number;
+  }) => {
+    const { data, error } = await supabase.from('trade_partners').insert(row).select('id').single();
+    if (error) throw toAppError(error);
+    return data as { id: string };
+  },
 
   /** Finance staff "blind upload": insert without reading anything back. */
   uploadExpense: async (row: {
