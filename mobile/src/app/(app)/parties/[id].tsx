@@ -1,11 +1,14 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Share, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { Balance, Empty, formatDate, Header, Loading, useLoad } from '../../../components/kit';
 import { Columns, useIsWide } from '../../../components/layout';
 import { Page } from '../../../components/layout';
 import { Button, colors, ErrorText } from '../../../components/ui';
 import { api, type LedgerRow } from '../../../lib/api';
+import { fileName, khataSheet } from '../../../lib/exports';
 import { formatPKR } from '../../../lib/format';
+import { MIME, saveFile } from '../../../lib/output';
+import { buildXlsx } from '../../../lib/xlsx';
 import { useActiveWorkspace, useCan } from '../../../stores/session';
 
 /** Khata statement for one customer or supplier, with running balance. */
@@ -43,6 +46,12 @@ export default function PartyStatement() {
         <Button label="Pay" variant="secondary" onPress={() => router.push({ pathname: '/(app)/payment', params: { partner: id, name, direction: 'money_out' } })} />
       ) : null}
       <Button label="Share statement" variant="secondary" onPress={() => void shareText()} />
+      <Button
+        label="Download Excel"
+        variant="secondary"
+        disabled={!data}
+        onPress={() => void saveFile(buildXlsx([khataSheet(ws?.name ?? '', name ?? '', rows)]), `${fileName('Khata', name)}.xlsx`, MIME.xlsx)}
+      />
     </View>
   );
 
@@ -57,7 +66,11 @@ export default function PartyStatement() {
         <Text style={[styles.cell, styles.num]}>Balance</Text>
       </View>
       {rows.map((r: LedgerRow, i) => (
-        <View key={r.entry_id ?? `open-${i}`} style={styles.tr}>
+        <Pressable
+          key={r.entry_id ?? `open-${i}`}
+          style={styles.tr}
+          disabled={r.source_type !== 'document' || !r.source_id}
+          onPress={() => router.push({ pathname: '/(app)/document/[id]', params: { id: r.source_id! } })}>
           <Text style={[styles.cell, { flex: 1.1 }]}>{formatDate(r.entry_date)}</Text>
           <View style={{ flex: 2 }}>
             <Text style={[styles.cell, { fontWeight: '600' }]}>{r.reference}</Text>
@@ -71,7 +84,7 @@ export default function PartyStatement() {
             </Text>
           ) : null}
           <Text style={[styles.cell, styles.num, { fontWeight: '600' }]}>{formatPKR(r.balance)}</Text>
-        </View>
+        </Pressable>
       ))}
       {data && rows.length === 0 ? <Empty>No entries yet.</Empty> : null}
     </View>

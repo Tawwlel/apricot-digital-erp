@@ -16,7 +16,8 @@ export type Capability =
   | 'books.read'
   | 'expenses.upload'
   | 'vault.open'
-  | 'team.manage';
+  | 'team.manage'
+  | 'letterhead.manage';
 
 const matrix: Record<Capability, Role[]> = {
   'partners.write': ['co_ceo', 'finance_manager', 'sales_buyer'],
@@ -31,6 +32,7 @@ const matrix: Record<Capability, Role[]> = {
   // Opening the Vault also needs a 2FA session; see canOpenVault().
   'vault.open': ['co_ceo'],
   'team.manage': ['co_ceo'],
+  'letterhead.manage': ['co_ceo', 'sales_buyer'],
 };
 
 export function can(roles: readonly Role[], capability: Capability): boolean {
