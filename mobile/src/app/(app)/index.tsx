@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
-import { BadgeCheck, Boxes, ClipboardList, Mic, Package, Receipt, TrendingUp, Wallet, Zap, type LucideIcon } from 'lucide-react-native';
+import { BadgeCheck, BookOpen, Boxes, ClipboardList, Mic, Package, Receipt, TrendingUp, Wallet, Zap, type LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Page } from '../../components/layout';
 import { colors } from '../../components/ui';
-import { visibleHomeCards, type HomeCard } from '../../lib/permissions';
+import { can, visibleHomeCards, type HomeCard } from '../../lib/permissions';
 import { useActiveWorkspace, useSession, useStrings } from '../../stores/session';
 
 const icons: Record<HomeCard, LucideIcon> = {
@@ -103,6 +103,13 @@ export default function Home() {
         })}
       </View>
 
+      {can(ws.roles, 'books.read') ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/(app)/books')} style={styles.booksBar}>
+          <BookOpen size={22} color={colors.apricotDark} />
+          <Text style={styles.booksText}>Books: trial balance, day book, ledgers</Text>
+        </Pressable>
+      ) : null}
+
       <Pressable onPress={() => void signOut()}>
         <Text style={{ color: colors.muted, textAlign: 'center' }}>{t.home.signOut}</Text>
       </Pressable>
@@ -133,5 +140,7 @@ const styles = StyleSheet.create({
   cardLocked: { opacity: 0.55 },
   dealBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 60, borderRadius: 16, backgroundColor: colors.apricot },
   dealText: { color: '#fff', fontSize: 20, fontWeight: '800' },
+  booksBar: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  booksText: { fontSize: 16, fontWeight: '700', color: colors.ink },
   cardLabel: { fontSize: 18, fontWeight: '700', color: colors.ink },
 });
