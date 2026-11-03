@@ -19,6 +19,9 @@ concurrency:
 
 jobs:
   deploy:
+    # Stays off until the Supabase and Expo projects exist: set the repository
+    # variable DEPLOY_ENABLED=true (Settings > Secrets and variables > Actions).
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     # Add required reviewers to the "production" environment in GitHub settings
     # so nothing reaches customers without a human approving it.
