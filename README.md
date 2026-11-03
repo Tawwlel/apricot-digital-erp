@@ -47,6 +47,14 @@ npx expo start
 
 Local sign-in uses the test numbers in `supabase/config.toml` (code `123456`).
 
+## Invoices, letterheads and exports
+
+- PDFs are drawn on the device with `pdf-lib` (`mobile/src/lib/invoicePdf.ts`), so printing works offline and on the desktop app. With a letterhead, each page is a copy of the company's own blank letterhead PDF and the invoice is written between the header and footer margins set in the Letterhead screen.
+- Standard PDF fonts cover Latin script only; names typed in Urdu script print as `?`. Embedding an Urdu font is a later step.
+- WhatsApp: the PDF is saved to the private `documents` bucket and the customer gets a 7-day signed link in a ready-typed message. On phones, "Share PDF file" attaches the file itself.
+- Excel files are written by `mobile/src/lib/xlsx.ts` (no spreadsheet dependency): khata statements, monthly sales and purchase registers, the stock list and single documents.
+- The server only supplies the data (`document_for_print`, `document_register`) and records what was shared or exported (`mark_document_output`).
+
 ## How the database protects the business
 
 - **Every table has Row Level Security.** A user only ever sees rows of businesses

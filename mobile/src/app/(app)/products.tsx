@@ -5,7 +5,10 @@ import { Empty, formatDate, Header, Loading, Row, useDebounced, useLoad } from '
 import { Page } from '../../components/layout';
 import { Button, Chip, colors, ErrorText, Field } from '../../components/ui';
 import { api, type ProductRow } from '../../lib/api';
+import { stockSheet } from '../../lib/exports';
 import { formatPKR } from '../../lib/format';
+import { MIME, saveFile } from '../../lib/output';
+import { buildXlsx } from '../../lib/xlsx';
 import { useActiveWorkspace } from '../../stores/session';
 
 type Filter = 'all' | 'raw_material' | 'finished_good' | 'low';
@@ -33,6 +36,13 @@ export default function Products() {
         <Chip label="Finished goods" selected={filter === 'finished_good'} onPress={() => setFilter('finished_good')} />
         <Chip label="Low stock" selected={filter === 'low'} onPress={() => setFilter('low')} />
       </View>
+      {rows.length > 0 ? (
+        <Button
+          label="Download stock list (Excel)"
+          variant="secondary"
+          onPress={() => void saveFile(buildXlsx([stockSheet(ws?.name ?? '', rows)]), `Stock ${new Date().toISOString().slice(0, 10)}.xlsx`, MIME.xlsx)}
+        />
+      ) : null}
       {error ? <ErrorText>{error}</ErrorText> : null}
       {loading && !data ? <Loading /> : null}
       {data && rows.length === 0 ? <Empty>No products yet. Items are added automatically when you make a Quick Deal.</Empty> : null}

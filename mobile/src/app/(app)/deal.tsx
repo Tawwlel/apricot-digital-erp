@@ -1,7 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Balance, Header, useDebounced, useLoad } from '../../components/kit';
 import { Columns, Page, useShortcuts } from '../../components/layout';
 import { Button, Chip, colors, ErrorText, Field } from '../../components/ui';
@@ -177,19 +177,11 @@ export default function QuickDeal() {
           <Text style={{ fontSize: 30, fontWeight: '800', color: colors.ink }}>{formatPKR(result.grand_total)}</Text>
           <Text style={{ fontSize: 17, color: colors.ink }}>{partner?.name ?? partnerName}</Text>
         </View>
-        <Button label="New deal" onPress={reset} />
         <Button
-          label="Share on WhatsApp"
-          variant="secondary"
-          onPress={() =>
-            void Share.share({
-              message: `${ws?.name}\n${typeLabels[type]} ${result.doc_number}\n${partner?.name ?? partnerName}\n\n${lines
-                .filter((l) => l.product_name.trim())
-                .map((l) => `${l.product_name} — ${l.quantity} ${l.unit_of_measure} × ${formatPKR(parseAmount(l.unit_price))}`)
-                .join('\n')}\n\nTotal: ${formatPKR(result.grand_total)}`,
-            })
-          }
+          label="Print, PDF or WhatsApp"
+          onPress={() => router.push({ pathname: '/(app)/document/[id]', params: { id: result.id } })}
         />
+        <Button label="New deal" variant="secondary" onPress={reset} />
         <Button
           label="Open khata"
           variant="secondary"

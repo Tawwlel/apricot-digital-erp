@@ -9,6 +9,7 @@
  */
 import { randomUUID } from 'expo-crypto';
 import { toAppError } from './errors';
+import type { PrintData, PrintLayout } from './invoicePdf';
 import type { Role } from './permissions';
 import { supabase } from './supabase';
 
@@ -137,6 +138,29 @@ export type QuickDealInput = Omit<DocumentInput, 'partner_id' | 'lines'> & {
   lines: (DocumentLineInput & { product_name?: string })[];
 };
 
+export type PrintDocument = PrintData & {
+  document: PrintData['document'] & { pdf_path: string | null; shared_whatsapp_at: string | null };
+  partner: (NonNullable<PrintData['partner']> & { id: string }) | null;
+  template: { id: string; name: string; blank_pdf_path: string; field_layout: PrintLayout; font_size: number } | null;
+};
+
+export type LetterheadTemplate = NonNullable<PrintDocument['template']>;
+
+export type RegisterRow = {
+  document_id: string;
+  doc_type: DocumentInput['doc_type'];
+  doc_number: string | null;
+  status: string;
+  issue_date: string;
+  partner_name: string | null;
+  item_count: number;
+  subtotal_amount: number;
+  tax_total: number;
+  logistics_charge: number;
+  discount_amount: number;
+  grand_total: number;
+};
+
 export type PocketAccount = { id: string; name: string; subtype: 'cash_galla' | 'bank' | 'mobile_wallet' | 'pdc_in_hand' };
 
 // Supabase returns NUMERIC as strings; convert the fields we do maths on.
@@ -220,6 +244,24 @@ export const api = {
   recentDocuments: async (businessId: string, docTypes?: DocumentInput['doc_type'][], limit = 50) =>
     (await rpc<DocumentRow[]>('recent_documents', { p_business: businessId, p_doc_types: docTypes ?? null, p_limit: limit })).map(
       (r) => numbers(r, ['grand_total']),
+    ),
+
+  /** One snapshot with everything needed to draw a document as PDF or Excel. */
+  documentForPrint: (documentId: string) => rpc<PrintDocument>('document_for_print', { p_document: documentId }),
+
+  markDocumentOutput: (documentId: string, channel: 'pdf' | 'whatsapp' | 'email' | 'excel' | 'print', pdfPath?: string) =>
+    rpc<void>('mark_document_output', { p_document: documentId, p_channel: channel, p_pdf_path: pdfPath ?? null }),
+
+  currentLetterhead: (businessId: string) => rpc<LetterheadTemplate | null>('current_pdf_template', { p_business: businessId }),
+
+  saveLetterhead: (input: { business_id: string; blank_pdf_path: string; field_layout: PrintLayout; page_width_pt?: number; page_height_pt?: number; name?: string }) =>
+    rpc<string>('save_pdf_template', { p_payload: { ...input, is_default: true } }),
+
+  clearLetterhead: (businessId: string) => rpc<void>('clear_pdf_template', { p_business: businessId }),
+
+  documentRegister: async (businessId: string, docTypes: DocumentInput['doc_type'][], from: string, to: string) =>
+    (await rpc<RegisterRow[]>('document_register', { p_business: businessId, p_doc_types: docTypes, p_from: from, p_to: to })).map((r) =>
+      numbers(r, ['subtotal_amount', 'tax_total', 'logistics_charge', 'discount_amount', 'grand_total']),
     ),
 
   pocketAccounts: async (businessId: string) => {

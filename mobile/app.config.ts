@@ -60,7 +60,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     predictiveBackGestureEnabled: false,
   },
   web: { favicon: './assets/favicon.png' },
-  plugins: ['expo-router', 'expo-secure-store', 'expo-localization'],
+  plugins: ['expo-router', 'expo-secure-store', 'expo-localization', 'expo-sharing'],
   experiments: { typedRoutes: true },
   extra: {
     appEnv: APP_ENV,
