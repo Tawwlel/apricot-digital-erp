@@ -1,0 +1,103 @@
+name: Windows app
+
+# Builds the Windows installer (.exe setup and .msi).
+# - Pull requests and pushes to main: build only, installer attached to the run as an artifact.
+# - Tag desktop-v1.2.3: build a release, attach the installers to a draft GitHub release,
+#   and, when the update feed is configured, publish the signed auto-update files.
+on:
+  pull_request:
+    paths: ["desktop/**", "mobile/**", ".github/workflows/desktop.yml"]
+  push:
+    branches: [main]
+    paths: ["desktop/**", "mobile/**", ".github/workflows/desktop.yml"]
+    tags: ["desktop-v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      APP_ENV: ${{ startsWith(github.ref, 'refs/tags/desktop-v') && 'production' || 'staging' }}
+      # Real values come from the repository's Actions variables once the hosted database exists.
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL || 'http://127.0.0.1:54321' }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'ci-placeholder' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            mobile/package-lock.json
+            desktop/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+
+      - name: Install dependencies
+        run: |
+          npm ci --prefix mobile
+          npm ci --prefix desktop
+
+      - name: Version from tag
+        if: startsWith(github.ref, 'refs/tags/desktop-v')
+        shell: bash
+        run: |
+          v="${GITHUB_REF_NAME#desktop-v}"
+          echo "Building version $v"
+          node -e "const f='desktop/src-tauri/tauri.conf.json';const c=require('./'+f);c.version='$v';require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+
+      # Auto-updates are switched on only when the signing key and feed exist,
+      # so builds work before the pilot infrastructure is set up.
+      - name: Enable signed auto-updates
+        if: startsWith(github.ref, 'refs/tags/desktop-v') && vars.DESKTOP_UPDATE_PUBKEY != '' && vars.DESKTOP_UPDATE_URL != ''
+        shell: bash
+        env:
+          PUBKEY: ${{ vars.DESKTOP_UPDATE_PUBKEY }}
+          FEED: ${{ vars.DESKTOP_UPDATE_URL }}
+        run: |
+          node -e "
+            const f='desktop/src-tauri/tauri.conf.json';
+            const c=require('./'+f);
+            c.bundle.createUpdaterArtifacts=true;
+            c.plugins={...(c.plugins||{}),updater:{pubkey:process.env.PUBKEY,endpoints:[process.env.FEED],windows:{installMode:'passive'}}};
+            require('fs').writeFileSync(f,JSON.stringify(c,null,2));"
+          echo "UPDATES_ON=1" >> "$GITHUB_ENV"
+
+      - name: Build installer
+        working-directory: desktop
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.DESKTOP_UPDATE_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.DESKTOP_UPDATE_KEY_PASSWORD }}
+        run: npx tauri build
+
+      - name: Keep installers with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: apricot-windows-${{ github.sha }}
+          path: |
+            desktop/src-tauri/target/release/bundle/nsis/*.exe
+            desktop/src-tauri/target/release/bundle/msi/*.msi
+          retention-days: 14
+
+      - name: Draft GitHub release
+        if: startsWith(github.ref, 'refs/tags/desktop-v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --title "Apricot for Windows ${GITHUB_REF_NAME#desktop-v}" \
+            --notes "Windows installer. Run the -setup.exe file; the .msi is for IT departments." \
+            desktop/src-tauri/target/release/bundle/nsis/*.exe \
+            desktop/src-tauri/target/release/bundle/msi/*.msi
