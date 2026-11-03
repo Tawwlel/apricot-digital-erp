@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
-import { BadgeCheck, Boxes, ClipboardList, Mic, Package, Receipt, TrendingUp, Wallet, type LucideIcon } from 'lucide-react-native';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors, Screen } from '../../components/ui';
+import { BadgeCheck, Boxes, ClipboardList, Mic, Package, Receipt, TrendingUp, Wallet, Zap, type LucideIcon } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Page } from '../../components/layout';
+import { colors } from '../../components/ui';
 import { visibleHomeCards, type HomeCard } from '../../lib/permissions';
 import { useActiveWorkspace, useSession, useStrings } from '../../stores/session';
 
@@ -34,8 +35,24 @@ export default function Home() {
 
   const cards = visibleHomeCards(ws.roles);
 
+  function open(card: HomeCard) {
+    if (flags[cardFlag[card]] !== true) return router.push({ pathname: '/(app)/module/[key]', params: { key: card } });
+    switch (card) {
+      case 'products':
+        return router.push('/(app)/products');
+      case 'orders':
+        return router.push({ pathname: '/(app)/documents', params: { kind: 'purchases' } });
+      case 'sales':
+        return router.push({ pathname: '/(app)/documents', params: { kind: 'sales' } });
+      case 'receipts':
+        return router.push('/(app)/parties');
+      default:
+        return router.push({ pathname: '/(app)/module/[key]', params: { key: card } });
+    }
+  }
+
   return (
-    <Screen>
+    <Page>
       <View style={styles.topBar}>
         <View style={{ flex: 1 }}>
           <Text style={styles.business} numberOfLines={1}>{ws.name}</Text>
@@ -62,7 +79,14 @@ export default function Home() {
         </View>
       ) : null}
 
-      <ScrollView contentContainerStyle={styles.grid}>
+      {flags.quick_deal && cards.includes('sales') ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/(app)/deal')} style={styles.dealBar}>
+          <Zap size={24} color="#fff" />
+          <Text style={styles.dealText}>Quick Deal</Text>
+        </Pressable>
+      ) : null}
+
+      <View style={styles.grid}>
         {cards.map((card) => {
           const Icon = icons[card];
           const enabled = flags[cardFlag[card]] === true;
@@ -70,19 +94,19 @@ export default function Home() {
             <Pressable
               key={card}
               accessibilityRole="button"
-              onPress={() => router.push({ pathname: '/(app)/module/[key]', params: { key: card } })}
+              onPress={() => open(card)}
               style={({ pressed }) => [styles.card, !enabled && styles.cardLocked, pressed && { opacity: 0.8 }]}>
               <Icon size={36} color={enabled ? colors.apricot : colors.muted} />
               <Text style={styles.cardLabel}>{t.home[card]}</Text>
             </Pressable>
           );
         })}
-      </ScrollView>
+      </View>
 
       <Pressable onPress={() => void signOut()}>
         <Text style={{ color: colors.muted, textAlign: 'center' }}>{t.home.signOut}</Text>
       </Pressable>
-    </Screen>
+    </Page>
   );
 }
 
@@ -94,8 +118,10 @@ const styles = StyleSheet.create({
   demoBanner: { flexDirection: 'row', padding: 12, borderRadius: 12, backgroundColor: '#FFE8D6' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   card: {
-    width: '47%',
-    aspectRatio: 1.1,
+    flexGrow: 1,
+    flexBasis: '45%',
+    maxWidth: 360,
+    minHeight: 130,
     borderRadius: 18,
     backgroundColor: colors.surface,
     borderWidth: 1,
@@ -105,5 +131,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   cardLocked: { opacity: 0.55 },
+  dealBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 60, borderRadius: 16, backgroundColor: colors.apricot },
+  dealText: { color: '#fff', fontSize: 20, fontWeight: '800' },
   cardLabel: { fontSize: 18, fontWeight: '700', color: colors.ink },
 });
