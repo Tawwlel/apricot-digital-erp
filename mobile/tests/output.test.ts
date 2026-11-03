@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { strFromU8, unzipSync } from 'fflate';
 import { PDFDocument, rgb } from 'pdf-lib';
 import { amountInWords } from '../src/lib/amountWords.ts';
-import { documentSheet, fileName, khataSheet, registerSheet } from '../src/lib/exports.ts';
+import { dayBookSheet, documentSheet, fileName, khataSheet, registerSheet, trialBalanceSheet } from '../src/lib/exports.ts';
 import { buildDocumentPdf, pdfSafe, samplePrintData, type PrintData } from '../src/lib/invoicePdf.ts';
 import { buildXlsx, excelDate } from '../src/lib/xlsx.ts';
 
@@ -104,4 +104,19 @@ test('document sheet and file names', () => {
   assert.equal(s.rows.length, 4); // 2 items + delivery + discount
   assert.equal(s.footer?.[7], 163900);
   assert.equal(fileName('INV-2611-00001', 'Gulberg/Hardware: "Main"'), 'INV-2611-00001 Gulberg-Hardware- -Main-');
+});
+
+test('trial balance and day book sheets total both sides', () => {
+  const tb = trialBalanceSheet('Alpha', '2026-11-03', [
+    { code: '1000', name: 'Cash', kind: 'asset', debit_balance: 26000, credit_balance: 0 },
+    { code: '4000', name: 'Sales', kind: 'income', debit_balance: 0, credit_balance: 26000 },
+  ], true);
+  assert.deepEqual(tb.footer?.slice(3), [26000, 26000]);
+  assert.match(tb.title?.[2] ?? '', /Vault/);
+  const day = dayBookSheet('Alpha', '03 Nov 2026', [
+    { entry_date: '2026-11-03', reference: 'INV-1', description: 'Sale', account_code: '1100', account_name: 'Receivable', partner_name: 'X', debit: 100.1, credit: 0 },
+    { entry_date: '2026-11-03', reference: 'INV-1', description: 'Sale', account_code: '4000', account_name: 'Sales', partner_name: null, debit: 0, credit: 100.1 },
+  ]);
+  assert.deepEqual(day.footer?.slice(5), [100.1, 100.1]);
+  assert.equal(day.rows[0][3], '1100 Receivable');
 });

@@ -161,6 +161,59 @@ export function documentSheet(data: PrintData): Sheet {
   };
 }
 
+type TbRow = { code: string; name: string; kind: string; debit_balance: number; credit_balance: number };
+type DayRow = { entry_date: string; reference: string; description: string; account_code: string; account_name: string; partner_name: string | null; debit: number; credit: number };
+type AccountLedgerRow = KhataRow & { partner_name: string | null };
+
+const kindLabel: Record<string, string> = { asset: 'Asset', liability: 'Liability', equity: 'Equity', income: 'Income', expense: 'Expense' };
+
+export function trialBalanceSheet(business: string, asOf: string, rows: TbRow[], restricted = false): Sheet {
+  return {
+    name: 'Trial balance',
+    title: [business, `Trial balance as of ${asOf}`, ...(restricted ? ['Some CEO Vault accounts are not included'] : [])],
+    columns: [{ header: 'Code' }, { header: 'Account' }, { header: 'Type' }, { header: 'Debit', kind: 'money' }, { header: 'Credit', kind: 'money' }],
+    rows: rows.map((r) => [r.code, r.name, kindLabel[r.kind] ?? r.kind, r.debit_balance || null, r.credit_balance || null]),
+    footer: ['', 'Total', '', sum(rows, (r) => r.debit_balance), sum(rows, (r) => r.credit_balance)],
+  };
+}
+
+export function dayBookSheet(business: string, period: string, rows: DayRow[]): Sheet {
+  return {
+    name: 'Day book',
+    title: [business, `Day book (Roznamcha), ${period}`],
+    columns: [
+      { header: 'Date', kind: 'date' },
+      { header: 'Reference' },
+      { header: 'Details' },
+      { header: 'Account' },
+      { header: 'Party' },
+      { header: 'Debit', kind: 'money' },
+      { header: 'Credit', kind: 'money' },
+    ],
+    rows: rows.map((r) => [r.entry_date, r.reference, r.description, `${r.account_code} ${r.account_name}`, r.partner_name, r.debit || null, r.credit || null]),
+    footer: ['', '', '', '', 'Total', sum(rows, (r) => r.debit), sum(rows, (r) => r.credit)],
+  };
+}
+
+export function accountLedgerSheet(business: string, account: string, rows: AccountLedgerRow[], period?: string): Sheet {
+  const last = rows[rows.length - 1];
+  return {
+    name: 'Ledger',
+    title: [business, `Ledger: ${account}`, ...(period ? [period] : [])],
+    columns: [
+      { header: 'Date', kind: 'date' },
+      { header: 'Reference' },
+      { header: 'Details' },
+      { header: 'Party' },
+      { header: 'Debit', kind: 'money' },
+      { header: 'Credit', kind: 'money' },
+      { header: 'Balance (Dr +)', kind: 'money' },
+    ],
+    rows: rows.map((r) => [r.entry_date, r.reference, r.description, r.partner_name, r.debit || null, r.credit || null, r.balance]),
+    footer: ['', '', '', 'Total', sum(rows, (r) => r.debit), sum(rows, (r) => r.credit), last ? last.balance : 0],
+  };
+}
+
 /** Safe file names: "INV-2611-00001 Gulberg Hardware.pdf" */
 export function fileName(...parts: (string | null | undefined)[]): string {
   return parts

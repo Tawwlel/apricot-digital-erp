@@ -161,6 +161,34 @@ export type RegisterRow = {
   grand_total: number;
 };
 
+export type AccountRow = { account_id: string; code: string; name: string; kind: string; subtype: string; is_vault_only: boolean; balance: number };
+
+export type TrialBalance = {
+  as_of: string;
+  accounts: { account_id: string; code: string; name: string; kind: string; subtype: string; total_debit: number; total_credit: number; debit_balance: number; credit_balance: number }[];
+  total_debit: number;
+  total_credit: number;
+  /** Some CEO Vault accounts were left out for this reader, so the totals will not match. */
+  restricted: boolean;
+};
+
+export type DayBookRow = {
+  entry_date: string;
+  entry_id: string;
+  posted_at: string;
+  source_type: string;
+  source_id: string | null;
+  reference: string;
+  description: string;
+  account_code: string;
+  account_name: string;
+  partner_name: string | null;
+  debit: number;
+  credit: number;
+};
+
+export type AccountLedgerRow = LedgerRow & { partner_name: string | null };
+
 export type PocketAccount = { id: string; name: string; subtype: 'cash_galla' | 'bank' | 'mobile_wallet' | 'pdc_in_hand' };
 
 // Supabase returns NUMERIC as strings; convert the fields we do maths on.
@@ -262,6 +290,20 @@ export const api = {
   documentRegister: async (businessId: string, docTypes: DocumentInput['doc_type'][], from: string, to: string) =>
     (await rpc<RegisterRow[]>('document_register', { p_business: businessId, p_doc_types: docTypes, p_from: from, p_to: to })).map((r) =>
       numbers(r, ['subtotal_amount', 'tax_total', 'logistics_charge', 'discount_amount', 'grand_total']),
+    ),
+
+  chartOfAccounts: async (businessId: string) =>
+    (await rpc<AccountRow[]>('chart_of_accounts', { p_business: businessId })).map((r) => numbers(r, ['balance'])),
+
+  trialBalance: (businessId: string, asOf?: string) =>
+    rpc<TrialBalance>('trial_balance', { p_business: businessId, p_as_of: asOf ?? new Date().toISOString().slice(0, 10) }),
+
+  dayBook: async (businessId: string, from: string, to?: string) =>
+    (await rpc<DayBookRow[]>('day_book', { p_business: businessId, p_from: from, p_to: to ?? from })).map((r) => numbers(r, ['debit', 'credit'])),
+
+  accountLedger: async (accountId: string, from?: string, to?: string) =>
+    (await rpc<AccountLedgerRow[]>('account_ledger', { p_account: accountId, p_from: from ?? null, p_to: to ?? null })).map((r) =>
+      numbers(r, ['debit', 'credit', 'balance']),
     ),
 
   pocketAccounts: async (businessId: string) => {
