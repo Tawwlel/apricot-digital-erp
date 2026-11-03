@@ -1,0 +1,58 @@
+name: Deploy
+
+# main          -> staging automatically (database + OTA update)
+# manual run    -> production, after approval on the "production" environment
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Where to deploy
+        type: choice
+        options: [staging, production]
+        default: staging
+
+concurrency:
+  group: deploy-${{ github.event.inputs.target || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Stays off until the Supabase and Expo projects exist: set the repository
+    # variable DEPLOY_ENABLED=true (Settings > Secrets and variables > Actions).
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    # Add required reviewers to the "production" environment in GitHub settings
+    # so nothing reaches customers without a human approving it.
+    environment: ${{ github.event.inputs.target || 'staging' }}
+    env:
+      APP_ENV: ${{ github.event.inputs.target || 'staging' }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+      EAS_UPDATE_URL: ${{ secrets.EAS_UPDATE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Apply database migrations (backward compatible only)
+        run: |
+          supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+          supabase db push --password "$SUPABASE_DB_PASSWORD"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Publish over-the-air update
+        working-directory: mobile
+        run: |
+          npm ci
+          npx eas-cli@latest update --channel "$APP_ENV" --auto --non-interactive \
+            --message "${{ github.sha }}: ${{ github.event.head_commit.message || 'manual deploy' }}"
