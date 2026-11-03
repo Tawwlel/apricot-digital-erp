@@ -11,6 +11,7 @@ import { File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Linking, Platform } from 'react-native';
+import { desktopOpenPdf, desktopOpenUrl, desktopSave, isDesktop } from './desktop';
 import { toAppError } from './errors';
 import { supabase } from './supabase';
 
@@ -43,6 +44,10 @@ export function releasePreview(url: string | null) {
 
 /** Save the file: a download on desktop, the share sheet ("Save to Files", Drive, WhatsApp...) on phones. */
 export async function saveFile(bytes: Uint8Array, name: string, mime: string): Promise<void> {
+  if (isDesktop) {
+    await desktopSave(bytes, name, mime === MIME.pdf ? 'pdf' : 'xlsx');
+    return;
+  }
   if (isWeb) {
     const url = webBlobUrl(bytes, mime);
     const a = document.createElement('a');
@@ -102,11 +107,20 @@ export async function signedLink(path: string, days = 7): Promise<string> {
 export async function openWhatsApp(phone: string | null | undefined, message: string): Promise<void> {
   const digits = (phone ?? '').replace(/\D/g, '').replace(/^0(?=3\d{9}$)/, '92');
   const url = `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  if (isDesktop) {
+    await desktopOpenUrl(url);
+    return;
+  }
   if (isWeb) {
     window.open(url, '_blank', 'noopener');
     return;
   }
   await Linking.openURL(url);
+}
+
+/** Desktop app only: open the PDF in the default PDF program (handy for printers the app can't see). */
+export async function openPdfExternally(bytes: Uint8Array, name: string): Promise<void> {
+  if (isDesktop) await desktopOpenPdf(bytes, name);
 }
 
 /** Share the PDF file itself on a phone (WhatsApp, email, Drive...). */

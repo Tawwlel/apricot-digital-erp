@@ -9,7 +9,8 @@ import { documentFileName, documentXlsx, renderDocumentPdf, whatsappMessage, typ
 import { toAppError } from '../../../lib/errors';
 import { formatPKR } from '../../../lib/format';
 import { docTitles } from '../../../lib/invoicePdf';
-import { isWeb, MIME, openWhatsApp, previewUrl, printPdf, releasePreview, saveFile, shareFile, signedLink, uploadDocumentPdf } from '../../../lib/output';
+import { isDesktop } from '../../../lib/desktop';
+import { isWeb, MIME, openPdfExternally, openWhatsApp, previewUrl, printPdf, releasePreview, saveFile, shareFile, signedLink, uploadDocumentPdf } from '../../../lib/output';
 import { useActiveWorkspace, useCan } from '../../../stores/session';
 
 type Busy = null | 'print' | 'pdf' | 'whatsapp' | 'excel' | 'share' | 'cancel';
@@ -137,8 +138,16 @@ export default function DocumentScreen() {
       <Button label={busy === 'whatsapp' ? 'Opening WhatsApp…' : 'Send on WhatsApp'} onPress={whatsapp} loading={busy === 'whatsapp'} disabled={!ready || busy != null} />
       {!isWeb ? <Button label="Share PDF file" variant="secondary" onPress={share} loading={busy === 'share'} disabled={!ready || busy != null} /> : null}
       <Button label={isWeb ? 'Print  (Ctrl+P)' : 'Print or preview'} variant="secondary" onPress={print} loading={busy === 'print'} disabled={!ready || busy != null} />
-      <Button label={isWeb ? 'Download PDF  (Ctrl+S)' : 'Save PDF'} variant="secondary" onPress={savePdf} loading={busy === 'pdf'} disabled={!ready || busy != null} />
+      <Button label={isDesktop ? 'Save PDF  (Ctrl+S)' : isWeb ? 'Download PDF  (Ctrl+S)' : 'Save PDF'} variant="secondary" onPress={savePdf} loading={busy === 'pdf'} disabled={!ready || busy != null} />
       <Button label="Download Excel" variant="secondary" onPress={excel} loading={busy === 'excel'} disabled={busy != null} />
+      {isDesktop ? (
+        <Button
+          label="Open in PDF viewer"
+          variant="secondary"
+          disabled={!ready || busy != null}
+          onPress={() => void act('print', async () => { if (pdf && data) await openPdfExternally(pdf.bytes, documentFileName(data, 'pdf')); })}
+        />
+      ) : null}
       {pdf?.letterheadError ? <Text style={{ color: colors.warn }}>Letterhead could not be loaded, so the plain layout is used. ({pdf.letterheadError})</Text> : null}
       {!pdf?.usedLetterhead && !pdf?.letterheadError && ready ? (
         <Text style={{ color: colors.muted }}>

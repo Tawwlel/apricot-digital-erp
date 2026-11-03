@@ -47,6 +47,16 @@ npx expo start
 
 Local sign-in uses the test numbers in `supabase/config.toml` (code `123456`).
 
+## Windows desktop app
+
+The first release target is Windows. `desktop/` is a Tauri shell around the same bundle the phone apps will use (`mobile/`, exported for the web), so there is one codebase.
+
+- Local run: `cd desktop && npm install && npm run dev` (needs Rust and, on Windows, the WebView2 runtime that ships with Windows 10/11).
+- Installer: the "Windows app" workflow builds a setup `.exe` and an `.msi` on every pull request (download them from the run's artifacts). Pushing a tag `desktop-v0.1.0` builds a release and attaches the installers to a draft GitHub release.
+- Native extras: "Save as" dialogs, WhatsApp links open in the default browser, PDFs open in the default viewer, one window per PC, and an in-app banner for signed updates.
+- Auto-updates switch on once the repository has `DESKTOP_UPDATE_PUBKEY` and `DESKTOP_UPDATE_URL` variables and the `DESKTOP_UPDATE_PRIVATE_KEY` secret (generate with `npx tauri signer generate`). Until then builds work without updates.
+- Without a code-signing certificate Windows shows an "unknown publisher" prompt once at install. Fine for pilots; add a certificate before a wide launch.
+
 ## Invoices, letterheads and exports
 
 - PDFs are drawn on the device with `pdf-lib` (`mobile/src/lib/invoicePdf.ts`), so printing works offline and on the desktop app. With a letterhead, each page is a copy of the company's own blank letterhead PDF and the invoice is written between the header and footer margins set in the Letterhead screen.
