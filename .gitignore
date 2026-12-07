@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local data and secrets
+.env
+*.db
+*.db-shm
+*.db-wal
+
+# Build output and release files (shipped from the website, not from git)
+dist/
+build/
+*.exe
+*.zip
+
+# Runtime files the app writes next to itself
+last_login.json
+license.json
+update_cache/

@@ -1,0 +1,3 @@
+# Optional: LLM-powered CrewAI agents (RFQ emails, executive digest wording, explanations).
+# Without this the agents still run in rules-only mode.
+crewai[anthropic]>=1.0

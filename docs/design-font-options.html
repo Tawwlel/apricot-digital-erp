@@ -1,0 +1,96 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Apricot One Font Options</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Sora:wght@400;600;700&family=Manrope:wght@400;500;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Outfit:wght@400;500;700&family=Young+Serif&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&family=Lora:wght@400;500;700&family=Work+Sans:wght@400;500;600&family=Instrument+Serif&display=swap">
+<style>
+/* Layout: a live preview of the Home card on top, then a grid of pairings; pick one to preview it. */
+:root{
+  --bg:#fbf6f1; --card:#ffffff; --ink:#2b1d17; --muted:#7d6a60; --line:#eadfd6;
+  --red:#d62828; --apricot:#e8731a; --tint:#fdeee3;
+  --f-body:"Figtree",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1411;--card:#261c17;--ink:#f6ece4;--muted:#b3a095;--line:#3a2d26;--red:#ef4b4b;--apricot:#f08a3c;--tint:#3a261a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1411;--card:#261c17;--ink:#f6ece4;--muted:#b3a095;--line:#3a2d26;--red:#ef4b4b;--apricot:#f08a3c;--tint:#3a261a;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:grid;gap:24px}
+h1{font-family:"Bricolage Grotesque",sans-serif;font-size:28px;margin:0;text-wrap:balance}
+.lead{color:var(--muted);margin:6px 0 0;max-width:60ch;line-height:1.5}
+.preview{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.preview .tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mock{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
+.tile .ico{width:30px;height:30px;border-radius:8px;background:var(--tint);margin-bottom:10px}
+.hd{font-size:20px;font-weight:700;margin:0 0 4px;font-family:var(--hf)}
+.sub{font-size:13px;color:var(--muted);margin:0;font-family:var(--bf)}
+.big{font-family:var(--hf);font-size:30px;font-weight:700;margin:0}
+.lbl{font-family:var(--bf);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.btn{display:inline-block;font-family:var(--bf);font-weight:600;background:var(--red);color:#fff;border-radius:10px;padding:9px 16px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;min-width:0}
+.opt:hover{border-color:var(--apricot)}
+.opt:focus-visible{outline:3px solid var(--apricot);outline-offset:2px}
+.opt[aria-pressed="true"]{border-color:var(--red)}
+.opt .name{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.opt .aa{font-family:var(--hf);font-size:26px;font-weight:700;line-height:1.1}
+.opt .bb{font-family:var(--bf);font-size:14px;line-height:1.45;color:var(--muted)}
+.opt .nn{font-family:var(--bf);font-size:15px;font-variant-numeric:tabular-nums}
+.chosen{font-size:14px;color:var(--muted)}
+.chosen b{color:var(--ink)}
+</style>
+
+<div class="wrap" id="app">
+  <div>
+    <h1>Pick a font for Apricot One</h1>
+    <p class="lead">Each option is a heading font plus a body font. Tap one to see it on a copy of your Home screen. Today's heading font is Georgia (the serif).</p>
+  </div>
+
+  <section class="preview" id="preview" aria-live="polite">
+    <div class="tag">Preview</div>
+    <div class="row"><p class="big" id="pv-big">Good afternoon, Talal.</p></div>
+    <p class="sub" id="pv-sub">Here is how the business is doing.</p>
+    <div class="mock">
+      <div class="tile"><div class="ico"></div><p class="hd">Invoice maker</p><p class="sub">Bill a customer, print or send</p></div>
+      <div class="tile"><div class="ico"></div><p class="hd">Balance sheet</p><p class="sub">Assets, liabilities, equity</p></div>
+      <div class="tile"><div class="lbl">Sales today</div><p class="big">PKR 48,500.00</p></div>
+      <div class="tile"><div class="lbl">Overdue invoices</div><p class="big">3</p><span class="btn">Send reminders</span></div>
+    </div>
+    <div class="chosen">Selected: <b id="sel-name">Georgia (current)</b></div>
+  </section>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+var FONTS=[
+ {n:"Georgia + Figtree (current)",h:"Georgia,serif",b:"Figtree"},
+ {n:"Bricolage Grotesque + Figtree",h:"Bricolage Grotesque",b:"Figtree",note:"Friendly, a little quirky. Stands out from other business apps."},
+ {n:"Plus Jakarta Sans",h:"Plus Jakarta Sans",b:"Plus Jakarta Sans",note:"Clean and modern. Very easy to read in tables."},
+ {n:"Sora + DM Sans",h:"Sora",b:"DM Sans",note:"Wide, techy headings with a soft body font."},
+ {n:"Manrope",h:"Manrope",b:"Manrope",note:"Professional and calm. Good for numbers."},
+ {n:"Outfit + Work Sans",h:"Outfit",b:"Work Sans",note:"Round, warm and simple."},
+ {n:"Fraunces + Figtree",h:"Fraunces",b:"Figtree",note:"Soft serif with character. Closest to your current feel."},
+ {n:"Young Serif + Nunito Sans",h:"Young Serif",b:"Nunito Sans",note:"Bold, friendly serif. Reads like a printed invoice."},
+ {n:"Instrument Serif + DM Sans",h:"Instrument Serif",b:"DM Sans",note:"Elegant and light. Best for large headings."}
+];
+var grid=document.getElementById("grid");
+function q(f){return f.indexOf(",")>-1?f:'"'+f+'",system-ui,sans-serif'}
+function apply(i){
+  var f=FONTS[i],root=document.getElementById("preview");
+  root.style.setProperty("--hf",q(f.h));root.style.setProperty("--bf",q(f.b));
+  document.getElementById("sel-name").textContent=f.n;
+  var bs=grid.children;for(var k=0;k<bs.length;k++)bs[k].setAttribute("aria-pressed",k===i?"true":"false");
+}
+FONTS.forEach(function(f,i){
+  var b=document.createElement("button");b.className="opt";b.type="button";
+  b.style.setProperty("--hf",q(f.h));b.style.setProperty("--bf",q(f.b));
+  b.innerHTML='<span class="name">'+(i+1)+' · '+f.n+'</span><span class="aa">Invoice maker</span><span class="bb">'+(f.note||"Bill a customer, print or send in seconds.")+'</span><span class="nn">PKR 1,284,500.00 · INV-00231</span>';
+  b.addEventListener("click",function(){apply(i)});
+  grid.appendChild(b);
+});
+apply(0);
+</script>
+
+</body></html>

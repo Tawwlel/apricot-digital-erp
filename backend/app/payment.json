@@ -1,0 +1,26 @@
+{
+  "currency": "USD",
+  "plans": [
+    {
+      "name": "Monthly",
+      "days": 30,
+      "price": 0
+    }
+  ],
+  "methods": [
+    {
+      "label": "How to pay",
+      "lines": [
+        "Payment details are shared when you contact us after your free trial.",
+        "Message us with your request code (below) and we will reply with the payment details."
+      ]
+    }
+  ],
+  "contact": {
+    "whatsapp": "",
+    "phone": "",
+    "email": "sales@apricotdigital.xyz"
+  },
+  "note": "After paying, send the payment screenshot together with your request code. Your key is usually sent within one working day.",
+  "_note": "Public copy: the shipped app carries the real plan prices and contact numbers."
+}

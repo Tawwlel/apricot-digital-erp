@@ -1,0 +1,116 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Apricot Digital ERP: Background Samples</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600&family=Instrument+Sans:wght@400;500&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: four dark preview stages in a grid, each with the real ERP headline over a different animated background */
+:root{--bg:#08080A;--fg:#FFFFFF;--dim:#D5D9DF;--line:rgba(244,245,246,.17);--accent:#FF4A3A;--stage:#0C0C0F;
+  --display:'Archivo','Helvetica Neue',Arial,sans-serif;--body:'Instrument Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 56px}
+.wrap{max-width:1180px;margin:0 auto}
+.mono{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+h1{font-family:var(--display);font-weight:500;letter-spacing:-.03em;line-height:1.05;font-size:clamp(1.8rem,5vw,3rem);margin:10px 0 8px;text-wrap:balance}
+p.sub{color:var(--dim);max-width:60ch;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px}
+.stage{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--stage);aspect-ratio:16/10;min-width:0}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.copy{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(16px,3vw,28px);pointer-events:none;background:linear-gradient(to top,rgba(8,8,10,.78),transparent 62%)}
+.copy b{font-family:var(--display);font-weight:500;font-size:clamp(1.15rem,2.8vw,1.75rem);letter-spacing:-.02em;line-height:1.1;max-width:18ch;text-wrap:balance}
+.copy b i{font-style:normal;color:var(--accent)}
+.tag{position:absolute;top:14px;left:16px;font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--fg);background:rgba(8,8,10,.6);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.note{margin-top:30px;color:var(--dim);font-size:.9rem}
+</style>
+<div class="wrap">
+  <span class="mono">Apricot One ERP page</span>
+  <h1>Pick a background.</h1>
+  <p class="sub">Four live samples with the real headline on top. Move your mouse over the third one. All of them pause when off screen and stand still for people who prefer reduced motion.</p>
+  <div class="grid">
+    <div class="stage" id="s1"><canvas></canvas><span class="tag">1 · Flowing data lines</span><div class="copy"><b>Run your whole business from <i>one</i> simple app.</b></div></div>
+    <div class="stage" id="s2"><canvas></canvas><span class="tag">2 · Floating business cards</span><div class="copy"><b>Run your whole business from <i>one</i> simple app.</b></div></div>
+    <div class="stage" id="s3"><canvas></canvas><span class="tag">3 · Grid with red glow</span><div class="copy"><b>Run your whole business from <i>one</i> simple app.</b></div></div>
+    <div class="stage" id="s4"><canvas></canvas><span class="tag">4 · Rising numbers</span><div class="copy"><b>Run your whole business from <i>one</i> simple app.</b></div></div>
+  </div>
+  <p class="note">Tell me the number you want, or two to mix, and I will add it to the ERP page.</p>
+</div>
+<script>
+(function(){
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var RED='255,74,58',WHITE='244,245,246';
+function setup(id,draw){
+  var st=document.getElementById(id),cv=st.querySelector('canvas'),cx=cv.getContext('2d'),W=0,H=0,vis=true,t0=performance.now(),mouse={x:.7,y:.35,on:false};
+  function size(){var r=st.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+  size();if(window.ResizeObserver)new ResizeObserver(size).observe(st);
+  st.addEventListener('pointermove',function(e){var r=st.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width;mouse.y=(e.clientY-r.top)/r.height;mouse.on=true});
+  st.addEventListener('pointerleave',function(){mouse.on=false});
+  if(window.IntersectionObserver)new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(st);
+  function frame(now){
+    if(vis){cx.clearRect(0,0,W,H);draw(cx,W,H,RM?4:(now-t0)/1000,mouse)}
+    if(!RM)requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame);
+  if(RM)setTimeout(function(){cx.clearRect(0,0,W,H);draw(cx,W,H,4,mouse)},60);
+}
+
+/* 1 flowing data lines */
+setup('s1',function(c,W,H,t){
+  for(var i=0;i<14;i++){
+    var k=i/13,y0=H*(.12+k*.8),amp=H*(.05+.06*Math.sin(i*1.3)),red=i%5===2;
+    c.beginPath();
+    for(var x=0;x<=W;x+=8){
+      var y=y0+Math.sin(x/W*5+t*.5+i*.7)*amp+Math.sin(x/W*11-t*.35+i)*amp*.4;
+      x?c.lineTo(x,y):c.moveTo(x,y)
+    }
+    c.strokeStyle='rgba('+(red?RED:WHITE)+','+(red?.75:.16)+')';c.lineWidth=red?1.6:1;c.stroke();
+    if(red){var px=((t*60+i*140)%(W+80))-40,py=y0+Math.sin(px/W*5+t*.5+i*.7)*amp+Math.sin(px/W*11-t*.35+i)*amp*.4;
+      c.beginPath();c.arc(px,py,3,0,6.283);c.fillStyle='rgba('+RED+',1)';c.shadowColor='rgba('+RED+',.9)';c.shadowBlur=14;c.fill();c.shadowBlur=0}
+  }
+});
+
+/* 2 floating business cards: invoice, stock bars, balance */
+var cards=[];for(var i=0;i<9;i++)cards.push({x:Math.random(),p:Math.random(),s:.6+Math.random()*.7,v:.02+Math.random()*.03,k:i%3});
+setup('s2',function(c,W,H,t){
+  cards.forEach(function(d){
+    var p=(d.p+t*d.v)%1.2,w=130*d.s,h=84*d.s,x=d.x*(W-w),y=H-p*(H+h)+h*.2;
+    var a=Math.sin(Math.min(p/1.2,1)*3.1416)*.55;
+    c.save();c.globalAlpha=a;c.translate(x,y);
+    c.fillStyle='rgba(244,245,246,.07)';c.strokeStyle='rgba(244,245,246,.28)';c.lineWidth=1;
+    c.beginPath();c.roundRect?c.roundRect(0,0,w,h,10):c.rect(0,0,w,h);c.fill();c.stroke();
+    c.fillStyle='rgba(244,245,246,.5)';c.fillRect(10*d.s,10*d.s,w*.35,4*d.s);
+    if(d.k===0){for(var r=0;r<3;r++){c.fillStyle='rgba(244,245,246,.22)';c.fillRect(10*d.s,(26+r*13)*d.s,w*(.75-r*.18),3*d.s)}c.fillStyle='rgba('+RED+',.9)';c.fillRect(w-46*d.s,h-18*d.s,36*d.s,8*d.s)}
+    else if(d.k===1){for(var b=0;b<5;b++){var bh=(10+((b*37+d.x*90)%34))*d.s;c.fillStyle=b===3?'rgba('+RED+',.9)':'rgba(244,245,246,.35)';c.fillRect((12+b*20)*d.s,h-10*d.s-bh,12*d.s,bh)}}
+    else{c.strokeStyle='rgba('+RED+',.9)';c.lineWidth=2;c.beginPath();for(var q=0;q<=6;q++){var qx=(12+q*16)*d.s,qy=h-14*d.s-(q*q%7+q*2)*3*d.s*.5;q?c.lineTo(qx,qy):c.moveTo(qx,qy)}c.stroke()}
+    c.restore()
+  })
+});
+
+/* 3 grid with red glow following the mouse */
+var gl={x:.7,y:.35};
+setup('s3',function(c,W,H,t,m){
+  var tx=m.on?m.x:.5+Math.cos(t*.4)*.3,ty=m.on?m.y:.4+Math.sin(t*.55)*.25;
+  gl.x+=(tx-gl.x)*.08;gl.y+=(ty-gl.y)*.08;
+  var gx=gl.x*W,gy=gl.y*H,g=c.createRadialGradient(gx,gy,0,gx,gy,Math.max(W,H)*.5);
+  g.addColorStop(0,'rgba('+RED+',.34)');g.addColorStop(1,'rgba('+RED+',0)');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  var s=36;c.lineWidth=1;
+  for(var x=0;x<=W;x+=s){for(var y=0;y<=H;y+=s){
+    var d=Math.hypot(x-gx,y-gy),near=Math.max(0,1-d/(Math.max(W,H)*.34));
+    c.fillStyle='rgba('+(near>.05?RED:WHITE)+','+(.08+near*.7)+')';c.fillRect(x-1,y-1,2+near*2,2+near*2)}}
+  c.strokeStyle='rgba('+WHITE+',.06)';c.beginPath();
+  for(var x2=0;x2<=W;x2+=s){c.moveTo(x2,0);c.lineTo(x2,H)}for(var y2=0;y2<=H;y2+=s){c.moveTo(0,y2);c.lineTo(W,y2)}c.stroke()
+});
+
+/* 4 rising numbers */
+var nums=[];for(var n=0;n<34;n++)nums.push({x:Math.random(),p:Math.random(),v:.025+Math.random()*.05,t:Math.floor(Math.random()*6),a:Math.random()});
+var TXT=['1,284','+12.4%','4,920','PAID','38 in stock','✓','$ 9,430','INV-0217','0.93','LOW','212','+7'];
+setup('s4',function(c,W,H,t){
+  c.font='500 13px "JetBrains Mono",ui-monospace,monospace';c.textBaseline='middle';
+  nums.forEach(function(d,i){
+    var p=(d.p+t*d.v)%1,y=H*(1.05-p*1.1),a=Math.sin(p*3.1416)*(.15+d.a*.45),x=d.x*(W-80)+10,red=i%6===0;
+    c.fillStyle='rgba('+(red?RED:WHITE)+','+(red?Math.min(a*1.6,.9):a)+')';c.fillText(TXT[(i+d.t)%TXT.length],x,y)
+  })
+});
+})();
+</script>
+
+</body></html>
